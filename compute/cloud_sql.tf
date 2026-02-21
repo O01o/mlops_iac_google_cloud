@@ -1,0 +1,16 @@
+resource "google_sql_database_instance" "mlflow_backend_store" {
+  name = "mlflow-backend-store"
+  database_version = "MYSQL_8_4"
+
+  settings {
+    tier = var.cloud_sql_tier
+    disk_type = var.cloud_sql_disk_type
+    disk_size = var.cloud_sql_disk_size
+
+    ip_configuration {
+      ipv4_enabled = false
+      private_network = var.vpc_self_link
+      enable_private_path_for_google_cloud_services = true
+    }
+  }
+}
