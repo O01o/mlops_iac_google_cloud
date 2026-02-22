@@ -29,24 +29,24 @@ data "google_project" "project" {}
 resource "google_project_iam_member" "pubsub_workflow_invoker" {
   project = data.google_project.project.project_id
   role = "roles/workflows.invoker"
-  member = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  member = "serviceAccount:${google_service_account.pubsub_invoker_sa.email}"
 }
 
 resource "google_project_iam_member" "workflows_gce_spot_vm_admin" {
   project = data.google_project.project.project_id
   role = "roles/compute.admin"
-  member = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  member = "serviceAccount:${google_service_account.workflows_sa.email}"
 }
 
 resource "google_project_iam_member" "gce_spot_vm_gcs" {
   project = data.google_project.project.project_id
   role = "roles/storage.objectAdmin"
-  member = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
 }
 
 resource "google_project_iam_member" "gce_spot_vm_cloud_sql" {
   project = data.google_project.project.project_id
   role = "roles/cloudsql.client"
-  member = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
 }
 
