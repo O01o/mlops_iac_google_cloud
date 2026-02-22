@@ -7,22 +7,20 @@ main:
           - zone: "us-central1-a"
           - vm_name: ${args.vm_name}
           - exp_name: ${args.experiment_name}
-          - notification_url: "https://your-cloud-run-url/push" # 通知用ハンドラ
+          - notification_url: "https://your-cloud-run-url/push"
 
     - start_resources:
-        # ここで GCE の作成、あるいは MLflow インスタンスの start を実行
         call: googleapis.compute.v1.instances.insert
         args:
           project: ${project_id}
           zone: ${zone}
           body:
             name: ${vm_name}
-            # ... その他のOS情報、Artifact Registryのコンテナ指定など ...
 
     - trigger_job:
         call: http.post
         args:
-          url: ${"http://" + vm_ip + "/launch"} # 内部IPを想定
+          url: ${"http://" + vm_ip + "/launch"}
           body:
             experiment_name: ${exp_name}
             script_path: "train.py"
@@ -30,12 +28,12 @@ main:
 
     - polling_loop:
         switch:
-          - condition: ${True} # 無限ループ（Workflows側のタイムアウトで制限）
+          - condition: ${True}
             steps:
               - wait_step:
                   call: sys.sleep
                   args:
-                    seconds: 600 # 10分
+                    seconds: 600
               - check_status:
                   call: http.get
                   args:
