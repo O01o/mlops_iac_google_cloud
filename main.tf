@@ -32,6 +32,14 @@ module "compute" {
   subnet_id = module.network.subnet_id
   repository_id_train_api = module.storage.repository_id_train_api
   repository_id_eval_api = module.storage.repository_id_eval_api
+  sa_email_gce_mlflow_tracker = google_service_account.gce_mlflow_tracker_sa.email
 
   depends_on = [module.network]
+}
+
+module "pipeline" {
+  source = "./pipeline"
+  sa_email_cloud_run_train_api = google_service_account.cloud_run_train_api_sa.email
+  sa_email_pubsub_invoker = google_service_account.pubsub_invoker_sa.email
+  sa_email_workflows_workflow_batch = google_service_account.workflows_sa.email
 }

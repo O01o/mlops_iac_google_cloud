@@ -1,8 +1,3 @@
-resource "google_service_account" "default" {
-  account_id   = "my-custom-sa"
-  display_name = "Custom SA for VM Instance"
-}
-
 resource "google_compute_instance" "mlflow_tracker" {
   name = "mlflow-tracker"
   machine_type = var.mlflow_tracker_machine_type
@@ -26,7 +21,7 @@ resource "google_compute_instance" "mlflow_tracker" {
   }
 
   service_account {
-    email  = google_service_account.default.email
+    email  = var.sa_email_gce_mlflow_tracker
     scopes = ["cloud-platform"]
   }
 }

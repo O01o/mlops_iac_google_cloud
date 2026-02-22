@@ -75,3 +75,7 @@ variable "cloud_sql_disk_size" {
     error_message = "choose 10(GB) or more"
   }
 }
+
+variable "sa_email_gce_mlflow_tracker" {
+  type = string
+}
