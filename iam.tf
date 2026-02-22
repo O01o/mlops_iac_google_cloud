@@ -20,6 +20,11 @@ resource "google_service_account" "workflows_sa" {
   display_name = "Workflows Execution Service Account"
 }
 
+resource "google_service_account" "github_actions_sa" {
+  account_id = "github-actions-sa"
+  display_name = "Workflows Execution Service Account"
+}
+
 // Project IAM Members (Service Accounts Role)
 
 data "google_project" "project" {}
@@ -50,3 +55,20 @@ resource "google_project_iam_member" "gce_spot_vm_cloud_sql" {
   member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
 }
 
+resource "google_project_iam_member" "ar_writer" {
+  project = var.project_id
+  role    = "roles/artifactregistry.writer"
+  member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
+}
+
+resource "google_project_iam_member" "run_admin" {
+  project = var.project_id
+  role    = "roles/run.admin"
+  member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
+}
+
+resource "google_project_iam_member" "sa_user" {
+  project = var.project_id
+  role    = "roles/iam.serviceAccountUser"
+  member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
+}
