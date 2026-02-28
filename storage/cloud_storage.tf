@@ -3,7 +3,7 @@ resource "random_id" "gcs_bucket_suffix" {
 }
 
 resource "google_storage_bucket" "mlflow_artifact_store" {
-  name     = "mlops_bucket_${random_id.gcs_bucket_suffix}"
+  name     = "mlops_bucket_${random_id.gcs_bucket_suffix.hex}"
   location = var.storage_bucket_location
 }
 

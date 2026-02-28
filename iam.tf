@@ -27,7 +27,9 @@ resource "google_service_account" "github_actions_sa" {
 
 // Project IAM Members (Service Accounts Role)
 
-data "google_project" "project" {}
+data "google_project" "project" {
+  project_id = var.project_id
+}
 
 // resource google_project_iam_member.cloud_run_pubsub => pipeline/pubsub.tf
 

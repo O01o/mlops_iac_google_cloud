@@ -3,32 +3,32 @@ main:
   steps:
     - init_vars:
         assign:
-          - project_id: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - project_id: $${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
           - zone: "us-central1-a"
-          - vm_name: ${args.vm_name}
-          - exp_name: ${args.experiment_name}
+          - vm_name: $${args.vm_name}
+          - exp_name: $${args.experiment_name}
           - notification_url: "https://your-cloud-run-url/push"
 
     - start_resources:
         call: googleapis.compute.v1.instances.insert
         args:
-          project: ${project_id}
-          zone: ${zone}
+          project: $${project_id}
+          zone: $${zone}
           body:
-            name: ${vm_name}
+            name: $${vm_name}
 
     - trigger_job:
         call: http.post
         args:
-          url: ${"http://" + vm_ip + "/launch"}
+          url: $${"http://" + vm_ip + "/launch"}
           body:
-            experiment_name: ${exp_name}
+            experiment_name: $${exp_name}
             script_path: "train.py"
         result: launch_res
 
     - polling_loop:
         switch:
-          - condition: ${True}
+          - condition: $${True}
             steps:
               - wait_step:
                   call: sys.sleep
@@ -37,38 +37,38 @@ main:
               - check_status:
                   call: http.get
                   args:
-                    url: ${"http://" + vm_ip + "/status/" + exp_name}
+                    url: $${"http://" + vm_ip + "/status/" + exp_name}
                   result: job_res
               - process_result:
                   switch:
-                    - condition: ${job_res.body.state == "success"}
+                    - condition: $${job_res.body.state == "success"}
                         next: finish_success
-                    - condition: ${job_res.body.state == "failed"}
+                    - condition: $${job_res.body.state == "failed"}
                         next: finish_error
-                    - condition: ${job_res.body.state == "running"}
+                    - condition: $${job_res.body.state == "running"}
                         next: polling_loop
 
     - finish_success:
         call: http.post
         args:
-          url: ${notification_url}
+          url: $${notification_url}
           body:
-            user_info: ${args.user_info}
+            user_info: $${args.user_info}
             message: "処理が正常に完了しました。"
         next: self_destruct
 
     - finish_error:
         call: http.post
         args:
-          url: ${notification_url}
+          url: $${notification_url}
           body:
-            user_info: ${args.user_info}
-            message: ${"エラーが発生しました: " + job_res.body.error_detail}
+            user_info: $${args.user_info}
+            message: $${"エラーが発生しました: " + job_res.body.error_detail}
         next: self_destruct
 
     - self_destruct:
         call: googleapis.compute.v1.instances.delete
         args:
-          project: ${project_id}
-          zone: ${zone}
-          instance: ${vm_name}
+          project: $${project_id}
+          zone: $${zone}
+          instance: $${vm_name}
