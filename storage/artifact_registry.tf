@@ -1,5 +1,5 @@
 resource "google_artifact_registry_repository" "preprocessor" {
-  repository_id = "mlops_preprocessor"
+  repository_id = "mlops-preprocessor"
   format        = "DOCKER"
 
   lifecycle {
@@ -8,7 +8,7 @@ resource "google_artifact_registry_repository" "preprocessor" {
 }
 
 resource "google_artifact_registry_repository" "train_batch" {
-  repository_id = "mlops_train_batch"
+  repository_id = "mlops-train-batch"
   format        = "DOCKER"
 
   lifecycle {
@@ -17,7 +17,7 @@ resource "google_artifact_registry_repository" "train_batch" {
 }
 
 resource "google_artifact_registry_repository" "train_api" {
-  repository_id = "mlops_train_api"
+  repository_id = "mlops-train-api"
   format        = "DOCKER"
 
   lifecycle {
@@ -26,7 +26,7 @@ resource "google_artifact_registry_repository" "train_api" {
 }
 
 resource "google_artifact_registry_repository" "eval_api" {
-  repository_id = "mlops_eval_api"
+  repository_id = "mlops-eval-api"
   format        = "DOCKER"
 
   lifecycle {

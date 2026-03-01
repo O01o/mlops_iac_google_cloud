@@ -1,0 +1,4 @@
+main:
+  steps:
+    - dummy_step:
+        return: "OK"

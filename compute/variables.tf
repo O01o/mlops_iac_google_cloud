@@ -33,11 +33,11 @@ variable "mlflow_tracker_machine_type" {
 
 variable "mlflow_tracker_disk_type" {
   type = string
-  default = "PD_HDD"
+  default = "pd-standard"
 
   validation {
-    condition = contains(["PD_SSD", "PD_HDD"], var.mlflow_tracker_disk_type)
-    error_message = "choose 'PD_SSD' or 'PD_HDD'"
+    condition = contains(["pd-balanced", "pd-standard"], var.mlflow_tracker_disk_type)
+    error_message = "choose 'pd-balanced' or 'pd-standard'"
   }
 }
 

@@ -9,12 +9,12 @@ resource "google_storage_bucket" "mlflow_artifact_store" {
 
 resource "google_storage_bucket_object" "dataset_folder" {
   name   = "datasets/"
-  content = ""
+  content = " "
   bucket = google_storage_bucket.mlflow_artifact_store.name
 }
 
 resource "google_storage_bucket_object" "experiment_folder" {
   name   = "experiments/"
-  content = ""
+  content = " "
   bucket = google_storage_bucket.mlflow_artifact_store.name
 }

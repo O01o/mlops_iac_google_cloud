@@ -41,13 +41,12 @@ main:
                   result: job_res
               - process_result:
                   switch:
-                    - condition: $${job_res.body.state == "success"}
-                        next: finish_success
-                    - condition: $${job_res.body.state == "failed"}
-                        next: finish_error
-                    - condition: $${job_res.body.state == "running"}
-                        next: polling_loop
-
+                    - condition: "$${job_res.body.state == \"success\"}"
+                      next: finish_success
+                    - condition: "$${job_res.body.state == \"failed\"}"
+                      next: finish_error
+                    - condition: "$${job_res.body.state == \"running\"}"
+                      next: polling_loop
     - finish_success:
         call: http.post
         args:

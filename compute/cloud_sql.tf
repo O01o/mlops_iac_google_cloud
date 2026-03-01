@@ -1,6 +1,7 @@
 resource "google_sql_database_instance" "mlflow_backend_store" {
   name = "mlflow-backend-store"
   database_version = "MYSQL_8_4"
+  deletion_protection = false
 
   settings {
     tier = var.cloud_sql_tier

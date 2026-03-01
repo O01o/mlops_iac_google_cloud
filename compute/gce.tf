@@ -10,13 +10,9 @@ resource "google_compute_instance" "mlflow_tracker" {
     }
   }
 
-  scratch_disk {
-    interface = "NVME"
-  }
-
   network_interface {
-    network = "default"
-
+    network    = var.vpc_id
+    subnetwork = var.subnet_id
     access_config {}
   }
 

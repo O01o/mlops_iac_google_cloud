@@ -4,7 +4,8 @@ resource "google_cloud_run_v2_service" "train_api" {
 
   template {
     containers {
-      image = "${var.image_root_path}/${var.repository_id_train_api}/train-api:latest"
+      # image = "${var.image_root_path}/${var.repository_id_train_api}/train-api:latest"
+      image = "us-docker.pkg.dev/cloudrun/container/hello"
     }
   }
 }
@@ -15,7 +16,8 @@ resource "google_cloud_run_v2_service" "eval_api" {
 
   template {
     containers {
-      image = "${var.image_root_path}/${var.repository_id_eval_api}/eval-api:latest"
+      # image = "${var.image_root_path}/${var.repository_id_eval_api}/eval-api:latest"
+      image = "us-docker.pkg.dev/cloudrun/container/hello"
     }
   }
 }
