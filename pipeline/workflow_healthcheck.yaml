@@ -1,4 +1,5 @@
 main:
+  params: [args]
   steps:
     - dummy_step:
         return: "OK"
