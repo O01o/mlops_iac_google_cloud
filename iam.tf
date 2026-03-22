@@ -10,9 +10,9 @@ resource "google_service_account" "gce_mlflow_tracker_sa" {
   display_name = "Compute Engine Spot VM for MLflow Tracker Service Account"
 }
 
-resource "google_service_account" "pubsub_invoker_sa" {
-  account_id   = "pubsub-invoker-sa"
-  display_name = "Cloud Run Pub/Sub Invoker"
+resource "google_service_account" "cloud_scheduler_sa" {
+  account_id   = "cloud-scheduler-sa"
+  display_name = "Cloud Scheduler Workflows Executer"
 }
 
 resource "google_service_account" "workflows_sa" {
@@ -31,27 +31,43 @@ data "google_project" "project" {
   project_id = var.project_id
 }
 
-// resource google_project_iam_member.cloud_run_pubsub => pipeline/pubsub.tf
-
-resource "google_project_iam_member" "pubsub_workflow_invoker" {
+resource "google_project_iam_member" "cloud_run_pubsub_publisher" {
   project = data.google_project.project.project_id
-  role = "roles/workflows.invoker"
-  member = "serviceAccount:${google_service_account.pubsub_invoker_sa.email}"
+  role    = "roles/pubsub.publisher"
+  member  = "serviceAccount:${google_service_account.cloud_run_train_api_sa.email}"
 }
 
-resource "google_project_iam_member" "workflows_gce_spot_vm_admin" {
+resource "google_project_iam_member" "cloud_scheduer_workflow_invoker" {
+  project = data.google_project.project.project_id
+  role = "roles/workflows.invoker"
+  member = "serviceAccount:${google_service_account.cloud_scheduler_sa.email}"
+}
+
+resource "google_project_iam_member" "workflows_gce_admin" {
   project = data.google_project.project.project_id
   role = "roles/compute.admin"
   member = "serviceAccount:${google_service_account.workflows_sa.email}"
 }
 
-resource "google_project_iam_member" "gce_spot_vm_gcs" {
+resource "google_project_iam_member" "workflows_cloud_sql_admin" {
+  project = data.google_project.project.project_id
+  role = "roles/cloudsql.admin"
+  member = "serviceAccount:${google_service_account.workflows_sa.email}"
+}
+
+resource "google_project_iam_member" "workflows_pubsub_admin" {
+  project = data.google_project.project.project_id
+  role = "roles/pubsub.admin"
+  member = "serviceAccount:${google_service_account.workflows_sa.email}"
+}
+
+resource "google_project_iam_member" "gce_gcs" {
   project = data.google_project.project.project_id
   role = "roles/storage.objectAdmin"
   member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
 }
 
-resource "google_project_iam_member" "gce_spot_vm_cloud_sql" {
+resource "google_project_iam_member" "gce_cloud_sql" {
   project = data.google_project.project.project_id
   role = "roles/cloudsql.client"
   member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
@@ -75,8 +91,8 @@ resource "google_project_iam_member" "sa_user" {
   member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
 }
 
-resource "google_service_account_iam_member" "pubsub_token_creator" {
-  service_account_id = google_service_account.pubsub_invoker_sa.name
+resource "google_service_account_iam_member" "cloud_scheduer_token_creator" {
+  service_account_id = google_service_account.cloud_scheduler_sa.name
   role               = "roles/iam.serviceAccountTokenCreator"
-  member             = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  member             = "serviceAccount:${google_service_account.cloud_scheduler_sa.email}"
 }

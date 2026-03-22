@@ -38,7 +38,6 @@ module "compute" {
 
 module "pipeline" {
   source = "./pipeline"
-  sa_email_cloud_run_train_api = google_service_account.cloud_run_train_api_sa.email
-  sa_email_pubsub_invoker = google_service_account.pubsub_invoker_sa.email
-  sa_email_workflows_workflow_batch = google_service_account.workflows_sa.email
+  sa_email_cloud_scheduler = google_service_account.cloud_scheduler_sa.email
+  sa_email_workflows_workflow_mlflow_resource_controller = google_service_account.workflows_sa.email
 }

@@ -1,11 +1,7 @@
-variable "sa_email_cloud_run_train_api" {
+variable "sa_email_cloud_scheduler" {
   type = string
 }
 
-variable "sa_email_pubsub_invoker" {
-  type = string
-}
-
-variable "sa_email_workflows_workflow_batch" {
+variable "sa_email_workflows_workflow_mlflow_resource_controller" {
   type = string
 }

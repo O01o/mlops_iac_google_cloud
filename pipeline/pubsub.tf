@@ -1,23 +1,30 @@
-resource "google_pubsub_topic_iam_member" "cloud_run_pubsub" {
-  topic = google_pubsub_topic.ml_job_topic.name
-  role = "roles/pubsub.publisher"
-  member = "serviceAccount:${var.sa_email_cloud_run_train_api}"
+resource "google_pubsub_topic" "train_topic" {
+  name = "mlops-train-topic"
 }
 
-resource "google_pubsub_topic" "ml_job_topic" {
-  name = "mlops-job-topic"
+resource "google_pubsub_topic" "train_dead_letter_topic" {
+  name = "mlops-train-dead-letter-topic"
 }
 
-resource "google_pubsub_subscription" "preprocessor_sub" {
+resource "google_pubsub_subscription" "train_sub" {
   name  = "preprocessor-subscription"
-  topic = google_pubsub_topic.ml_job_topic.name
+  topic = google_pubsub_topic.train_topic.name
 
-  push_config {
-    push_endpoint = "https://workflowexecutions.googleapis.com/v1/${google_workflows_workflow.batch.id}/executions"
-    
-    oidc_token {
-      service_account_email = var.sa_email_pubsub_invoker
-    }
+  ack_deadline_seconds = 20
+
+  expiration_policy {
+    ttl = "864000s" # terminated in 10 days
   }
+
+  retry_policy {
+    minimum_backoff = "10s"
+  }
+
+  dead_letter_policy {
+    dead_letter_topic = google_pubsub_topic.train_dead_letter_topic.id
+    max_delivery_attempts = 10
+  }
+
+  enable_message_ordering = false
 }
 
