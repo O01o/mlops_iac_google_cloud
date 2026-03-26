@@ -25,6 +25,6 @@ resource "google_pubsub_subscription" "train_sub" {
     max_delivery_attempts = 10
   }
 
-  enable_message_ordering = false
+  enable_message_ordering = true
 }
 
