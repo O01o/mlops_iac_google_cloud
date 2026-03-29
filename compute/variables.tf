@@ -76,6 +76,14 @@ variable "cloud_sql_disk_size" {
   }
 }
 
+variable "db_password" {
+  type = string
+}
+
+variable "mlflow_artifact_store_bucket" {
+  type = string
+}
+
 variable "sa_email_gce_mlflow_tracker" {
   type = string
 }

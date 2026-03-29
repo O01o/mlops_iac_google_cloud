@@ -31,6 +31,8 @@ module "compute" {
   subnet_id = module.network.subnet_id
   repository_id_train_api = module.storage.repository_id_train_api
   repository_id_eval_api = module.storage.repository_id_eval_api
+  mlflow_artifact_store_bucket = module.storage.mlflow_artifact_store_bucket
+  db_password = var.db_password
   sa_email_gce_mlflow_tracker = google_service_account.gce_mlflow_tracker_sa.email
 
   depends_on = [module.network]

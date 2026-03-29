@@ -1,73 +1,69 @@
 main:
   params: [args]
   steps:
-    - init_vars:
+    - init:
         assign:
-          - project_id: $${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
-          - zone: "us-central1-a"
-          - vm_name: $${args.vm_name}
-          - exp_name: $${args.experiment_name}
-          - notification_url: "https://your-cloud-run-url/push"
+          - project_id: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - zone: "asia-northeast1-a"
+          - batch_worker_node_name: "batch-worker-node"
+          - mlflow_tracker_name: "mlflow-tracker"
+          - mlflow_backend_store_name: "mlflow-backend-store"
+          - topic_id: "mlops-train-topic"
 
-    - start_resources:
-        call: googleapis.compute.v1.instances.insert
-        args:
-          project: $${project_id}
-          zone: $${zone}
-          body:
-            name: $${vm_name}
+    - check_batch_worker_node:
+        try:
+          call: http.get
+          args:
+            url: ${"https://compute.googleapis.com/compute/v1/projects/" + project_id + "/zones/" + zone + "/instances/" + batch_worker_node_name}
+            auth:
+              type: OAuth2
+          result: batch_worker_node_res
+        except:
+          as: e
+          steps:
+            - handle_check_error:
+                switch:
+                  - condition: ${e.code == 404}
+                    next: check_pubsub_topic
+                raise: ${e}
 
-    - trigger_job:
-        call: http.post
-        args:
-          url: $${"http://" + vm_ip + "/launch"}
-          body:
-            experiment_name: $${exp_name}
-            script_path: "train.py"
-        result: launch_res
+    - batch_worker_node_already_exists:
+        return: "Instance A already exists. No action required. (Normal Exit)"
 
-    - polling_loop:
-        switch:
-          - condition: $${True}
-            steps:
-              - wait_step:
-                  call: sys.sleep
-                  args:
-                    seconds: 600
-              - check_status:
-                  call: http.get
-                  args:
-                    url: $${"http://" + vm_ip + "/status/" + exp_name}
-                  result: job_res
-              - process_result:
-                  switch:
-                    - condition: "$${job_res.body.state == \"success\"}"
-                      next: finish_success
-                    - condition: "$${job_res.body.state == \"failed\"}"
-                      next: finish_error
-                    - condition: "$${job_res.body.state == \"running\"}"
-                      next: polling_loop
-    - finish_success:
-        call: http.post
-        args:
-          url: $${notification_url}
-          body:
-            user_info: $${args.user_info}
-            message: "処理が正常に完了しました。"
-        next: self_destruct
+    - check_pubsub_topic:
+        try:
+          call: http.get
+          args:
+            url: ${"https://pubsub.googleapis.com/v1/projects/" + project_id + "/topics/" + topic_id}
+            auth:
+              type: OAuth2
+          result: topic_res
+        except:
+          as: e
+          steps:
+            - handle_topic_not_found:
+                switch:
+                  - condition: ${e.code == 404}
+                    next: stop_resources
+                raise: ${e}
 
-    - finish_error:
-        call: http.post
-        args:
-          url: $${notification_url}
-          body:
-            user_info: $${args.user_info}
-            message: $${"エラーが発生しました: " + job_res.body.error_detail}
-        next: self_destruct
-
-    - self_destruct:
-        call: googleapis.compute.v1.instances.delete
-        args:
-          project: $${project_id}
-          zone: $${zone}
-          instance: $${vm_name}
+    - create_and_start_resources:
+        steps:
+          - create_batch_worker_node:
+              call: http.post
+              args:
+                url: ${"https://compute.googleapis.com/compute/v1/projects/" + project_id + "/zones/" + zone + "/instances"}
+                auth:
+                  type: OAuth2
+                body:
+                  name: ${batch_worker_node_name}
+                  machineType: ${"projects/" + project_id + "/zones/" + zone + "/machineTypes/e2-micro"}
+                  disks:
+                    - boot: true
+                      initializeParams:
+                        sourceImage: "projects/cos-cloud/global/images/family/cos-stable"
+                  # ※ここに前回提示した metadata (helloイメージ) 等を追記
+          - start_sql:
+              call: http.patch
+              args:
+                url: ${"https://sql

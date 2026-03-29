@@ -1,3 +1,7 @@
+output "mlflow_artifact_store_bucket" {
+    value = google_storage_bucket.mlflow_artifact_store.name
+}
+
 output "repository_id_preprocessor" {
     value = google_artifact_registry_repository.preprocessor.repository_id
 }

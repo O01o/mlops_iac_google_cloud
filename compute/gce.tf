@@ -16,8 +16,24 @@ resource "google_compute_instance" "mlflow_tracker" {
     access_config {}
   }
 
+  metadata_startup_script = templatefile("${path.module}/mlflow_tracker_setup.sh", {
+    mlflow_port     = "5000"
+    db_user         = "mlflow"
+    db_pass         = var.db_password
+    db_ip           = google_sql_database_instance.mlflow_backend_store.private_ip_address
+    db_name         = "mlflow"
+    artifact_bucket = var.mlflow_artifact_store_bucket
+  })
+
   service_account {
     email  = var.sa_email_gce_mlflow_tracker
     scopes = ["cloud-platform"]
   }
+
+  tags = ["mlflow-server"]
+
+  depends_on = [
+    google_sql_database.mlflow_db,
+    google_sql_user.mlflow_user
+  ]
 }

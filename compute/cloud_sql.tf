@@ -15,3 +15,14 @@ resource "google_sql_database_instance" "mlflow_backend_store" {
     }
   }
 }
+
+resource "google_sql_database" "mlflow_db" {
+  name     = "mlflow"
+  instance = google_sql_database_instance.mlflow_backend_store.name
+}
+
+resource "google_sql_user" "mlflow_user" {
+  name     = "mlflow"
+  instance = google_sql_database_instance.mlflow_backend_store.name
+  password = var.db_password
+}
