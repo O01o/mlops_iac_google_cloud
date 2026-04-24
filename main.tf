@@ -40,6 +40,16 @@ module "compute" {
 
 module "pipeline" {
   source = "./pipeline"
+  project_id = var.project_id
+  region = var.region
+  zone = var.zone
+  vpc_id = module.network.vpc_id
+  subnet_id = module.network.subnet_id
+  mlflow_tracker_internal_ip = module.compute.mlflow_tracker_internal_ip
+  mlflow_tracker_name = module.compute.mlflow_tracker_name
+  mlflow_backend_store_name = module.compute.mlflow_backend_store_name
   sa_email_cloud_scheduler = google_service_account.cloud_scheduler_sa.email
   sa_email_workflows_workflow_mlflow_resource_controller = google_service_account.workflows_sa.email
+
+  depends_on = [module.compute]
 }

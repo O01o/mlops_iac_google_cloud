@@ -1,18 +1,30 @@
-resource "google_workflows_workflow" "mlflow_resources_controller_workflow" {
-  name = "mlops-mlflow-resources-controller-workflow"
+resource "google_workflows_workflow" "mlflow_batch" {
+  name = "mlops-mlflow-batch"
   service_account = var.sa_email_workflows_workflow_mlflow_resource_controller
   
-  source_contents = templatefile("${path.module}/workflow_healthcheck.yaml", {
-    
+  source_contents = templatefile("${path.module}/workflow_mlflow_batch.yaml", {
+    project_id = var.project_id
+    region = var.region
+    zone = var.zone
+    vpc_id = var.vpc_id
+    subnet_id = var.subnet_id
+    mlflow_tracker_internal_ip = var.mlflow_tracker_internal_ip
+    mlflow_tracker_name = var.mlflow_tracker_name
+    mlflow_backend_store_name = var.mlflow_backend_store_name
   })
-  /*
-  source_contents = templatefile("${path.module}/workflow_batch.yaml", {
-    vm_name = "training-batch"
-    experiment_name = "example-experiment"
-    user_info = {
-      email = "user@example.com"
-      id = "12345"
-    }
-  })
-  */
 }
+
+resource "google_workflows_workflow" "mlflow_view" {
+  name = "mlops-mlflow-view"
+  service_account = var.sa_email_workflows_workflow_mlflow_resource_controller
+  
+  source_contents = templatefile("${path.module}/workflow_mlflow_view.yaml", {
+    project_id = var.project_id
+    zone = var.zone
+    mlflow_tracker_name = var.mlflow_tracker_name
+    mlflow_backend_store_name = var.mlflow_backend_store_name
+  })
+}
+
+
+
