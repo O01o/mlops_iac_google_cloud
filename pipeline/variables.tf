@@ -1,7 +1,3 @@
-variable "sa_email_cloud_scheduler" {
-  type = string
-}
-
 variable "project_id" {
   type = string
 }
@@ -22,15 +18,7 @@ variable "subnet_id" {
   type = string
 }
 
-variable "mlflow_tracker_internal_ip" {
-  type = string
-}
-
-variable "mlflow_tracker_name" {
-  type = string
-}
-
-variable "mlflow_backend_store_name" {
+variable "mlflow_tracking_uri" {
   type = string
 }
 

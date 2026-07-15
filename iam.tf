@@ -5,9 +5,9 @@ resource "google_service_account" "cloud_run_train_api_sa" {
   display_name = "Cloud Run Train API Service Account"
 }
 
-resource "google_service_account" "gce_mlflow_tracker_sa" {
-  account_id   = "gce-mlflow-tracker-sa"
-  display_name = "Compute Engine Spot VM for MLflow Tracker Service Account"
+resource "google_service_account" "cloud_run_mlflow_tracker_sa" {
+  account_id   = "cloud-run-mlflow-tracker-sa"
+  display_name = "Cloud Run MLflow Tracker Service Account"
 }
 
 resource "google_service_account" "cloud_scheduler_sa" {
@@ -64,13 +64,13 @@ resource "google_project_iam_member" "workflows_pubsub_admin" {
 resource "google_project_iam_member" "gce_gcs" {
   project = data.google_project.project.project_id
   role = "roles/storage.objectAdmin"
-  member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
+  member = "serviceAccount:${google_service_account.cloud_run_mlflow_tracker_sa.email}"
 }
 
 resource "google_project_iam_member" "gce_cloud_sql" {
   project = data.google_project.project.project_id
   role = "roles/cloudsql.client"
-  member = "serviceAccount:${google_service_account.gce_mlflow_tracker_sa.email}"
+  member = "serviceAccount:${google_service_account.cloud_run_mlflow_tracker_sa.email}"
 }
 
 resource "google_project_iam_member" "ar_writer" {
