@@ -28,7 +28,7 @@ resource "google_cloud_run_v2_service" "mlflow_tracker" {
 
   template {
     containers {
-      image = "${var.cloud_run_location}-docker.pkg.dev/${var.project_id}/mlflow-repo/custom-mlflow:v0.0.1"
+      image = "${var.cloud_run_location}-docker.pkg.dev/${var.project_id}/mlflow-repo/custom-mlflow:v0.0.2"
 
       env {
         name  = "BACKEND_STORE_URI"
