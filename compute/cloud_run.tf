@@ -32,12 +32,17 @@ resource "google_cloud_run_v2_service" "mlflow_tracker" {
 
       env {
         name  = "BACKEND_STORE_URI"
-        value = "mysql+pymysql://${var.db_user}:${var.db_password}@${var.db_ip}/${var.db_name}"
+        value = "mysql+pymysql://${urlencode(var.db_user)}:${urlencode(var.db_password)}@${var.db_ip}/${var.db_name}?ssl_ca=/etc/ssl/certs/isrgrootx1.pem&ssl_verify_cert=true&ssl_verify_identity=true"
       }
 
       env {
         name  = "ARTIFACT_ROOT"
         value = "gs://${var.bucket_name}/artifacts"
+      }
+
+      env {
+        name  = "MLFLOW_SKIP_DB_UPGRADE"
+        value = "true"
       }
 
       ports {
